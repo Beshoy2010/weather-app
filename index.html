@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="تابع حالة الطقس ودرجة الحرارة والرطوبة وسرعة الرياح في مدينتك."
+    />
+    <title>طقس — حالة الجو في مدينتك</title>
+    <link
+      rel="icon"
+      href="favicon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="طقس - الصفحة الرئيسية">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M20.7 20.6a7.1 7.1 0 1 1-9.3-9.3 8.5 8.5 0 0 0 9.3 9.3Z" fill="currentColor" />
+              <path d="M23.3 5.3v3.2m0 15v3.2m12-10.7h-3.2m-17.6 0h-3.2m20.5-8.5-2.3 2.3m-12.4 12.4-2.3 2.3m17 0-2.3-2.3m-12.4-12.4-2.3-2.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>طقس<span class="brand-dot">.</span></span>
+        </a>
+        <button class="settings-toggle" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 15.1a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2Z" stroke="currentColor" stroke-width="1.7" />
+            <path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2) scale(.83)" />
+          </svg>
+          <span>إعدادات</span>
+        </button>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="eyebrow-line"></span> طقس اليوم في لمحة</p>
+        <h1 id="page-title">الجو عامل إيه <span>في مدينتك؟</span></h1>
+        <p class="intro-copy">اكتب اسم أي مدينة واعرف حالة الطقس ودرجة الحرارة دلوقتي.</p>
+      </section>
+
+      <form class="search-form" id="search-form" role="search">
+        <label class="sr-only" for="city-input">اسم المدينة</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" />
+          <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <input
+          id="city-input"
+          name="city"
+          type="search"
+          placeholder="مثلاً: Cairo أو London"
+          autocomplete="off"
+          required
+        />
+        <button class="search-button" id="search-button" type="submit">
+          <span>ابحث</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </form>
+
+      <section class="settings-panel" id="settings-panel" hidden aria-label="إعدادات مفتاح الطقس">
+        <div>
+          <p class="settings-title">مفتاح OpenWeatherMap</p>
+          <p class="settings-copy">أضف مفتاح API المجاني لتفعيل البحث. يُحفظ على هذا الجهاز فقط.</p>
+        </div>
+        <form class="key-form" id="key-form">
+          <label class="sr-only" for="api-key-input">مفتاح API</label>
+          <input id="api-key-input" type="password" placeholder="الصق مفتاح API هنا" autocomplete="off" />
+          <button type="submit">حفظ المفتاح</button>
+        </form>
+        <p class="key-feedback" id="key-feedback" role="status"></p>
+      </section>
+
+      <p class="message" id="message" role="status" aria-live="polite" hidden></p>
+
+      <section class="weather-card" id="weather-card" aria-label="حالة الطقس" hidden>
+        <div class="weather-main">
+          <div class="weather-heading">
+            <div>
+              <p class="weather-label">الطقس الآن</p>
+              <h2 id="city-name"></h2>
+              <p class="weather-date" id="weather-date"></p>
+            </div>
+            <span class="live-badge"><span></span> مباشر</span>
+          </div>
+          <div class="temperature-row">
+            <div class="weather-art" id="weather-art" aria-hidden="true"></div>
+            <div class="temperature-wrap">
+              <p class="temperature"><span id="temperature"></span><span class="degree">°</span></p>
+              <p class="condition" id="condition"></p>
+              <p class="feels-like">المحسوسة <span id="feels-like"></span>°</p>
+            </div>
+          </div>
+          <div class="weather-divider"></div>
+          <div class="weather-stats">
+            <article class="stat">
+              <span class="stat-icon humidity-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3.5S5.5 11 5.5 15.2a6.5 6.5 0 1 0 13 0C18.5 11 12 3.5 12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                  <path d="M9.3 15.8a2.8 2.8 0 0 0 2.8 2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="stat-copy"><span class="stat-label">الرطوبة</span><strong id="humidity"></strong></span>
+            </article>
+            <article class="stat">
+              <span class="stat-icon wind-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 8h12.5a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2.5 2.5 0 1 1-2.5 2.5M4 16h7.5a2 2 0 1 1-2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="stat-copy"><span class="stat-label">سرعة الرياح</span><strong><span id="wind-speed"></span> <small>م/ث</small></strong></span>
+            </article>
+            <article class="stat">
+              <span class="stat-icon pressure-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 17a8 8 0 1 1 16 0M12 13l4-4M7 17h.01M12 17h.01M17 17h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="stat-copy"><span class="stat-label">الضغط الجوي</span><strong><span id="pressure"></span> <small>هكتوباسكال</small></strong></span>
+            </article>
+          </div>
+        </div>
+        <p class="card-footnote">البيانات مقدمة من OpenWeatherMap</p>
+      </section>
+
+      <section class="empty-state" id="empty-state" aria-label="ابدأ البحث">
+        <div class="empty-illustration" aria-hidden="true">
+          <span class="sun-halo"></span>
+          <svg class="empty-sun" viewBox="0 0 112 112" fill="none">
+            <circle cx="56" cy="56" r="18" fill="currentColor" />
+            <path d="M56 8v14m0 68v14M8 56h14m68 0h14M22.1 22.1 32 32m48 48 9.9 9.9m0-67.8L80 32m-48 48-9.9 9.9" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+          </svg>
+          <span class="cloud cloud-back"></span>
+          <span class="cloud cloud-front"></span>
+        </div>
+        <p class="empty-title">كل مدينة وليها حكاية جو</p>
+        <p class="empty-copy">ابحث عن مدينتك وشوف الجو فيها عامل إزاي.</p>
+      </section>
+
+      <footer class="footer">
+        <span>خليك دايمًا على دراية بالجو</span>
+        <span class="footer-dot"></span>
+        <span>بكل بساطة، طقس.</span>
+      </footer>
+    </main>
+  </body>
+</html>
